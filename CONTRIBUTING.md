@@ -41,39 +41,18 @@ cd src/ProjectPulse.Web && npm run watch:css
 dotnet test ProjectPulse.slnx
 ```
 
-## Database migrations
+## Current project scope
 
-```bash
-dotnet ef migrations add <Name> \
-  --project src/ProjectPulse.Infrastructure \
-  --startup-project src/ProjectPulse.Web
-```
-
-Migrations are applied automatically at startup.
-
-## Architecture & layering rules
-
-Project Pulse follows **Clean Architecture** with **Domain-Driven Design**.
-Dependencies point inward; never reference outward.
-
-| Layer            | May depend on                  | Must **not** depend on             |
-| ---------------- | ------------------------------ | ---------------------------------- |
-| `Domain`         | (nothing)                      | EF Core, ASP.NET, any framework    |
-| `Application`    | `Domain`                       | EF Core, ASP.NET                   |
-| `Infrastructure` | `Application`, `Domain`        | `Web`                              |
-| `Web`            | `Application`, `Infrastructure`| —                                  |
-
-- Keep business rules in the Domain layer (aggregates enforce their invariants).
-- The Application layer orchestrates use cases and defines abstractions
-  (interfaces) that Infrastructure implements.
-- The data model stays **simple and readable for non-technical stakeholders**.
+- Current phase is a UI demo rendered from hard-coded sample data.
+- Do not introduce database/auth/file upload backend logic unless explicitly requested.
+- Keep feature behavior consistent with [docs/PRD.md](docs/PRD.md) and `.github/copilot-instructions.md`.
 
 ## Coding conventions
 
 - Conventions are enforced by [`.editorconfig`](.editorconfig); run
   `dotnet format` before committing.
-- File-scoped namespaces, `Nullable` enabled, prefer immutable domain objects.
-- One aggregate root per file; value objects in the Domain layer.
+- File-scoped namespaces, `Nullable` enabled.
+- Prefer reusable shared UI components over duplicated Razor markup.
 - Package versions are centralized in `Directory.Packages.props` (do not add
   `Version=` to `PackageReference`).
 
