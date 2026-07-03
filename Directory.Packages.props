@@ -1,0 +1,16 @@
+<Project>
+
+  <!-- Central Package Management: declare NuGet versions here, reference them
+       without a Version in each project. The ASP.NET Core framework references
+       used by the Blazor Web App are supplied by the Web SDK, so no external
+       package versions are required for this demo phase. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- e.g. <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" /> -->
+  </ItemGroup>
+
+</Project>

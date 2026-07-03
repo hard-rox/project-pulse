@@ -1,0 +1,24 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+artifacts/
+
+# .NET
+*.user
+*.suo
+project.lock.json
+.vs/
+
+# Rider / VS Code
+.idea/
+
+# Tailwind CSS generated stylesheet
+src/ProjectPulse.Web/wwwroot/app.css
+
+# Node
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db

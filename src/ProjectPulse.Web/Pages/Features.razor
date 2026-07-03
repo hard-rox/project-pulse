@@ -1,0 +1,121 @@
+@page "/features"
+<PageTitle>Project Pulse · Features</PageTitle>
+
+<main class="mx-auto max-w-5xl px-4 pb-28 pt-6 sm:px-6 md:pb-12">
+
+    <section class="mb-5">
+        <p class="text-sm font-medium text-brand-600 dark:text-brand-400">Roadmap</p>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Feature progress</h1>
+        <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+            Every planned feature with its current status and how far along it is. Tap any feature for details and comments.
+        </p>
+    </section>
+
+    <section class="sticky top-16 z-30 -mx-4 mb-4 bg-white/60 px-4 py-3 backdrop-blur-glass backdrop-saturate-150 dark:bg-neutral-950/55 sm:-mx-6 sm:px-6">
+        <div class="relative">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg>
+            <input type="search" placeholder="Search features or tags…" @bind="_query" @bind:event="oninput"
+                   class="w-full rounded-2xl border border-white/40 bg-white/50 py-2.5 pl-10 pr-4 text-sm shadow-glass outline-none backdrop-blur-glass backdrop-saturate-150 placeholder:text-neutral-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark" />
+        </div>
+        <div class="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            @for (var gi = 0; gi < _groups.Length; gi++)
+            {
+                var group = _groups[gi];
+                @if (gi > 0)
+                {
+                    <span class="mx-1 w-px shrink-0 self-center bg-neutral-200 dark:bg-neutral-800"></span>
+                }
+                @foreach (var opt in group.Options)
+                {
+                    var on = _filters[group.Key] == opt;
+                    var label = opt == "All" ? $"{Capitalize(group.Key)}: All" : opt;
+                    <button @onclick="() => _filters[group.Key] = opt"
+                            class="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium ring-1 ring-inset transition @(on ? ChipOn : ChipOff)">
+                        @label
+                    </button>
+                }
+            }
+        </div>
+    </section>
+
+    <p class="mb-3 px-1 text-xs font-medium text-neutral-400">Showing @_filtered.Count of @SampleData.Features.Count features</p>
+
+    <section class="space-y-3">
+        @foreach (var f in _filtered)
+        {
+            <a href="/features/@f.Id"
+               class="block rounded-2xl border border-white/40 bg-white/55 p-4 shadow-glass backdrop-blur-glass backdrop-saturate-150 transition hover:-translate-y-0.5 hover:bg-white/70 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark dark:hover:bg-neutral-900/60 sm:p-5">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-semibold tabular-nums text-neutral-400">@f.Id</span>
+                            @foreach (var t in f.Tags)
+                            {
+                                <TagPill Tag="@t" />
+                            }
+                        </div>
+                        <h3 class="mt-1 truncate text-[15px] font-semibold leading-snug">@f.Name</h3>
+                    </div>
+                    <PriorityPill Priority="f.Priority" />
+                </div>
+
+                <div class="mt-3 flex items-center gap-3">
+                    <div class="flex-1"><ProgressBar Pct="f.Completion" /></div>
+                    <span class="w-10 shrink-0 text-right text-sm font-semibold tabular-nums">@f.Completion%</span>
+                </div>
+
+                <div class="mt-3"><StatusPill Completion="f.Completion" /></div>
+            </a>
+        }
+    </section>
+
+    @if (_filtered.Count == 0)
+    {
+        <div class="rounded-2xl border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-400 dark:border-neutral-700">
+            No features match your filters.
+        </div>
+    }
+</main>
+
+@code {
+    private const string ChipOn =
+        "bg-white/70 text-neutral-900 ring-white/60 shadow-glass backdrop-blur-glass dark:bg-white/15 dark:text-white dark:ring-white/20 dark:shadow-glass-dark";
+    private const string ChipOff =
+        "bg-white/40 text-neutral-500 ring-white/40 backdrop-blur-glass hover:bg-white/60 hover:text-neutral-900 dark:bg-white/5 dark:text-neutral-400 dark:ring-white/10 dark:hover:text-white";
+
+    private static readonly string[] AllTags =
+        [.. SampleData.Features.SelectMany(f => f.Tags).Distinct()];
+
+    private readonly (string Key, string[] Options)[] _groups =
+    [
+        ("status", ["All", "Not Started", "In Progress", "Completed"]),
+        ("priority", ["All", "High", "Medium", "Low"]),
+        ("tag", ["All", .. AllTags]),
+    ];
+
+    private readonly Dictionary<string, string> _filters = new()
+    {
+        ["status"] = "All",
+        ["priority"] = "All",
+        ["tag"] = "All",
+    };
+
+    private string _query = "";
+
+    private List<Feature> _filtered => SampleData.Features.Where(Matches).ToList();
+
+    private bool Matches(Feature f)
+    {
+        const StringComparison oic = StringComparison.OrdinalIgnoreCase;
+        var q = _query.Trim();
+        return (_filters["status"] == "All" || Label(DeriveFeatureStatus(f.Completion)) == _filters["status"])
+            && (_filters["priority"] == "All" || f.Priority.ToString() == _filters["priority"])
+            && (_filters["tag"] == "All" || f.Tags.Contains(_filters["tag"]))
+            && (q.Length == 0
+                || f.Name.Contains(q, oic)
+                || f.Id.Contains(q, oic)
+                || string.Join(" ", f.Tags).Contains(q, oic));
+    }
+
+    private static string Capitalize(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s[1..];
+}

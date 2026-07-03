@@ -1,0 +1,47 @@
+@page "/features/{Id}"
+<PageTitle>Project Pulse · @_feature.Id @_feature.Name</PageTitle>
+
+<main class="mx-auto max-w-3xl px-4 pb-28 pt-6 sm:px-6 md:pb-12">
+
+    <a href="/features" class="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 transition hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="m15 18-6-6 6-6"/></svg>
+        All features
+    </a>
+
+    <header class="rounded-3xl border border-white/40 bg-white/55 p-6 shadow-glass backdrop-blur-glass backdrop-saturate-150 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark sm:p-7">
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold tabular-nums text-neutral-400">@_feature.Id</span>
+            @foreach (var t in _feature.Tags)
+            {
+                <TagPill Tag="@t" />
+            }
+            <PriorityPill Priority="_feature.Priority" />
+        </div>
+        <h1 class="mt-2 text-2xl font-semibold tracking-tight">@_feature.Name</h1>
+
+        <div class="mt-5 flex items-center gap-4">
+            <div class="flex-1"><ProgressBar Pct="_feature.Completion" /></div>
+            <span class="text-2xl font-semibold tabular-nums">@_feature.Completion%</span>
+        </div>
+        <div class="mt-3"><StatusPill Completion="_feature.Completion" /></div>
+
+        <dl class="mt-6 grid grid-cols-3 gap-4 border-t border-neutral-100 pt-5 text-sm dark:border-neutral-800">
+            <div><dt class="text-xs font-medium text-neutral-400">Priority</dt><dd class="mt-0.5 font-medium">@Label(_feature.Priority)</dd></div>
+            <div><dt class="text-xs font-medium text-neutral-400">Status</dt><dd class="mt-0.5 font-medium">@Label(DeriveFeatureStatus(_feature.Completion))</dd></div>
+            <div><dt class="text-xs font-medium text-neutral-400">Tags</dt><dd class="mt-0.5 font-medium">@(_feature.Tags.Count > 0 ? string.Join(", ", _feature.Tags) : "—")</dd></div>
+        </dl>
+    </header>
+
+    <section class="mt-6">
+        <CommentThread TargetId="@_feature.Id" @key="_feature.Id" />
+    </section>
+</main>
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    private Feature _feature = SampleData.Features[0];
+
+    protected override void OnParametersSet() =>
+        _feature = SampleData.Features.FirstOrDefault(f => f.Id == Id) ?? SampleData.Features[0];
+}

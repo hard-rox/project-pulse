@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* Class-based dark mode (matches the theme's darkMode: "class"). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Scan Razor markup and the C# files that hold Tailwind class strings. */
+@source "../**/*.razor";
+@source "../Data/**/*.cs";
+
+/* Design tokens ported from theme/assets (tailwind.config). */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  --color-brand-50: #eef6ff;
+  --color-brand-100: #d9ecff;
+  --color-brand-400: #3897ff;
+  --color-brand-500: #0a84ff;
+  --color-brand-600: #0071e3;
+  --color-brand-700: #0058b0;
+
+  --blur-glass: 20px;
+
+  --shadow-glass: 0 8px 32px -8px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.55), inset 0 -1px 1px 0 rgba(255, 255, 255, 0.1);
+  --shadow-glass-dark: 0 10px 34px -10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* bg-glass-sheen helper (theme backgroundImage.glass-sheen). */
+@utility bg-glass-sheen {
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.1) 35%,
+    rgba(255, 255, 255, 0) 60%
+  );
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ring-anim {
+    transition: stroke-dashoffset 1s ease;
+  }
+}
+
+/* Blazor's unhandled-error banner (normally provided by the template app.css). */
+#blazor-error-ui {
+  color-scheme: light only;
+  background: lightyellow;
+  bottom: 0;
+  box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+  display: none;
+  left: 0;
+  padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+  position: fixed;
+  width: 100%;
+  z-index: 1000;
+}
+
+#blazor-error-ui .dismiss {
+  cursor: pointer;
+  position: absolute;
+  right: 0.75rem;
+  top: 0.5rem;
+}

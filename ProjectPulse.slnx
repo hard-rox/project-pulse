@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/solution items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path=".editorconfig" />
+    <File Path="docs/PRD.md" />
+  </Folder>
+  <Project Path="src/ProjectPulse.Web/ProjectPulse.Web.csproj" />
+</Solution>

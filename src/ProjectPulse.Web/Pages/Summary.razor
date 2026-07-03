@@ -1,0 +1,136 @@
+@page "/"
+<PageTitle>Project Pulse · Summary</PageTitle>
+
+<main class="mx-auto max-w-5xl px-4 pb-28 pt-6 sm:px-6 md:pb-12">
+
+    <!-- Hero -->
+    <section class="mb-6">
+        <p class="text-sm font-medium text-brand-600 dark:text-brand-400">Executive Summary</p>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Where the project stands today</h1>
+        <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+            A plain-language snapshot of <span class="font-medium text-neutral-700 dark:text-neutral-200">Project Pulse</span> —
+            progress at a glance, no agile jargon required. Last updated @SampleData.Project.Updated.
+        </p>
+    </section>
+
+    <!-- Overall progress card -->
+    <section class="relative mb-5 overflow-hidden rounded-3xl border border-white/40 bg-white/55 p-6 shadow-glass backdrop-blur-glass backdrop-saturate-150 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark sm:p-8">
+        <div class="pointer-events-none absolute inset-0 bg-glass-sheen opacity-60 dark:opacity-10"></div>
+        <div class="relative flex flex-col items-center gap-6 sm:flex-row sm:gap-10">
+            <div class="relative grid place-items-center">
+                <svg viewBox="0 0 120 120" class="h-36 w-36 -rotate-90">
+                    <circle cx="60" cy="60" r="52" fill="none" stroke-width="12" class="stroke-neutral-100 dark:stroke-neutral-800" />
+                    <circle cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round"
+                            class="ring-anim stroke-brand-500" stroke-dasharray="@Circumference.ToString("0.0")"
+                            stroke-dashoffset="@DashOffset.ToString("0.0")" />
+                </svg>
+                <div class="absolute text-center">
+                    <div class="text-3xl font-semibold tracking-tight">@Overall%</div>
+                    <div class="text-xs font-medium text-neutral-400">complete</div>
+                </div>
+            </div>
+            <div class="flex-1">
+                <h2 class="text-lg font-semibold">Overall completion</h2>
+                <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Average progress across all @SampleData.Features.Count tracked features.</p>
+                <p class="mt-4 mb-2 text-xs font-medium text-neutral-400">By priority</p>
+                <div class="space-y-3">
+                    @foreach (var p in _priorities)
+                    {
+                        var fs = SampleData.Features.Count(f => f.Priority == p);
+                        var pct = (int)Math.Round(fs / (double)SampleData.Features.Count * 100);
+                        <div>
+                            <div class="mb-1 flex items-center justify-between text-xs">
+                                <PriorityPill Priority="p" />
+                                <span class="tabular-nums text-neutral-400">@fs · @pct%</span>
+                            </div>
+                            <ProgressBar Pct="pct" />
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KPI tiles -->
+    <section class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-2xl border border-white/40 bg-white/55 p-4 shadow-glass backdrop-blur-glass backdrop-saturate-150 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark">
+            <div class="text-2xl font-semibold text-brand-600 dark:text-brand-400">@SampleData.Features.Count</div>
+            <div class="mt-0.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">Total features</div>
+        </div>
+        <div class="rounded-2xl border border-white/40 bg-white/55 p-4 shadow-glass backdrop-blur-glass backdrop-saturate-150 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark">
+            <div class="text-2xl font-semibold text-emerald-500">@Count(FeatureStatus.Completed)</div>
+            <div class="mt-0.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">Completed</div>
+        </div>
+        <div class="rounded-2xl border border-white/40 bg-white/55 p-4 shadow-glass backdrop-blur-glass backdrop-saturate-150 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark">
+            <div class="text-2xl font-semibold text-sky-500">@Count(FeatureStatus.InProgress)</div>
+            <div class="mt-0.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">In progress</div>
+        </div>
+        <div class="rounded-2xl border border-white/40 bg-white/55 p-4 shadow-glass backdrop-blur-glass backdrop-saturate-150 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark">
+            <div class="text-2xl font-semibold text-neutral-500">@Count(FeatureStatus.NotStarted)</div>
+            <div class="mt-0.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">Not started</div>
+        </div>
+    </section>
+
+    <!-- Needs attention -->
+    <section class="mb-5 rounded-2xl border border-white/40 bg-white/55 p-5 shadow-glass backdrop-blur-glass backdrop-saturate-150 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark">
+        <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold">Needs attention</h3>
+            <a href="/features" class="text-xs font-medium text-brand-600 hover:underline dark:text-brand-400">View all features →</a>
+        </div>
+        <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">High-priority features and issues that haven't started yet.</p>
+        <div class="mt-4 space-y-2">
+            @if (_attention.Count == 0)
+            {
+                <p class="rounded-xl px-2 py-3 text-sm text-neutral-400">Nothing urgent — all high-priority work is underway.</p>
+            }
+            @foreach (var r in _attention)
+            {
+                <a href="@r.Href" class="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-white/50 dark:hover:bg-white/5">
+                    @if (r.Kind == "Issue")
+                    {
+                        <span class="shrink-0 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">Issue</span>
+                    }
+                    else
+                    {
+                        <span class="shrink-0 rounded-md bg-sky-50 px-1.5 py-0.5 text-[10px] font-semibold text-sky-600 dark:bg-sky-500/10 dark:text-sky-400">Feature</span>
+                    }
+                    <span class="w-14 shrink-0 text-xs font-medium tabular-nums text-neutral-400">@r.Id</span>
+                    <span class="min-w-0 flex-1 truncate text-sm font-medium">@r.Name</span>
+                    <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium @PriorityClasses(Priority.High)">High</span>
+                </a>
+            }
+        </div>
+    </section>
+
+    <p class="px-1 text-center text-xs text-neutral-400 dark:text-neutral-600">Project Pulse · Stakeholder view · Sample data for demonstration</p>
+</main>
+
+@code {
+    private static readonly Priority[] _priorities = [Priority.High, Priority.Medium, Priority.Low];
+
+    private static readonly double Circumference = 2 * Math.PI * 52;
+
+    private int Overall => (int)Math.Round(SampleData.Features.Average(f => f.Completion));
+
+    private double DashOffset => Circumference * (1 - Overall / 100.0);
+
+    private static int Count(FeatureStatus status) =>
+        SampleData.Features.Count(f => DeriveFeatureStatus(f.Completion) == status);
+
+    private readonly List<AttentionRow> _attention = BuildAttention();
+
+    private static List<AttentionRow> BuildAttention()
+    {
+        var issues = SampleData.Issues
+            .Where(i => i.Priority == Priority.High && i.Status == IssueStatus.Created)
+            .Select(i => new AttentionRow("Issue", i.Id, i.Title, $"/issues/{i.Id}"));
+
+        var features = SampleData.Features
+            .Where(f => f.Priority == Priority.High && DeriveFeatureStatus(f.Completion) == FeatureStatus.NotStarted)
+            .Select(f => new AttentionRow("Feature", f.Id, f.Name, $"/features/{f.Id}"));
+
+        return [.. issues.Concat(features).Take(6)];
+    }
+
+    private record AttentionRow(string Kind, string Id, string Name, string Href);
+}

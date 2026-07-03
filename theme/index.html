@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Pulse · Summary</title>
+  <meta name="description" content="Executive summary of Project Pulse delivery progress." />
+  <!-- Prevent flash of incorrect theme before Tailwind/app.js load -->
+  <script>
+    (function () {
+      var s = localStorage.getItem("pp-theme");
+      var d = s ? s === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (d) document.documentElement.classList.add("dark");
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: { sans: ["-apple-system", "BlinkMacSystemFont", "SF Pro Text", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"] },
+          colors: { brand: { 50: "#eef6ff", 100: "#d9ecff", 400: "#3897ff", 500: "#0a84ff", 600: "#0071e3", 700: "#0058b0" } },
+          backdropBlur: { glass: "20px" },
+          boxShadow: {
+            glass: "0 8px 32px -8px rgba(0,0,0,0.18), inset 0 1px 0 0 rgba(255,255,255,0.55), inset 0 -1px 1px 0 rgba(255,255,255,0.10)",
+            "glass-dark": "0 10px 34px -10px rgba(0,0,0,0.55), inset 0 1px 0 0 rgba(255,255,255,0.12), inset 0 -1px 1px 0 rgba(0,0,0,0.30)",
+          },
+          backgroundImage: {
+            "glass-sheen": "linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.10) 35%, rgba(255,255,255,0) 60%)",
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    @media (prefers-reduced-motion: no-preference) { .ring-anim { transition: stroke-dashoffset 1s ease; } }
+  </style>
+</head>
+<body data-active="summary" class="min-h-screen bg-neutral-50 font-sans text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100">
+
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(60%_55%_at_18%_0%,#dbeafe_0%,transparent_60%),radial-gradient(55%_50%_at_100%_15%,#f3e8ff_0%,transparent_55%),radial-gradient(65%_60%_at_50%_100%,#cffafe_0%,transparent_60%)] dark:bg-[radial-gradient(60%_55%_at_18%_0%,#1e3a8a55_0%,transparent_60%),radial-gradient(55%_50%_at_100%_15%,#581c8755_0%,transparent_55%),radial-gradient(65%_60%_at_50%_100%,#155e7555_0%,transparent_60%)]"></div>
+
+  <header id="app-header" class="sticky top-0 z-40 border-b border-white/40 bg-white/60 backdrop-blur-glass backdrop-saturate-150 shadow-glass dark:border-white/10 dark:bg-neutral-950/55 dark:shadow-glass-dark"></header>
+
+  <main class="mx-auto max-w-5xl px-4 pb-28 pt-6 sm:px-6 md:pb-12">
+
+    <!-- Hero -->
+    <section class="mb-6">
+      <p class="text-sm font-medium text-brand-600 dark:text-brand-400">Executive Summary</p>
+      <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Where the project stands today</h1>
+      <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+        A plain-language snapshot of <span class="font-medium text-neutral-700 dark:text-neutral-200">Project Pulse</span> —
+        progress at a glance, no agile jargon required. Last updated <span id="updated"></span>.
+      </p>
+    </section>
+
+    <!-- Overall progress card -->
+    <section class="relative mb-5 overflow-hidden rounded-3xl border border-white/40 bg-white/55 p-6 shadow-glass backdrop-blur-glass backdrop-saturate-150 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark sm:p-8">
+      <div class="pointer-events-none absolute inset-0 bg-glass-sheen opacity-60 dark:opacity-10"></div>
+      <div class="relative flex flex-col items-center gap-6 sm:flex-row sm:gap-10">
+        <div class="relative grid place-items-center">
+          <svg viewBox="0 0 120 120" class="h-36 w-36 -rotate-90">
+            <circle cx="60" cy="60" r="52" fill="none" stroke-width="12" class="stroke-neutral-100 dark:stroke-neutral-800" />
+            <circle id="ring" cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round"
+              class="ring-anim stroke-brand-500" stroke-dasharray="326.7" stroke-dashoffset="326.7" />
+          </svg>
+          <div class="absolute text-center">
+            <div id="overall-pct" class="text-3xl font-semibold tracking-tight">0%</div>
+            <div class="text-xs font-medium text-neutral-400">complete</div>
+          </div>
+        </div>
+        <div class="flex-1">
+          <h2 class="text-lg font-semibold">Overall completion</h2>
+          <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Average progress across all <span id="total-count">0</span> tracked features.</p>
+          <p class="mt-4 mb-2 text-xs font-medium text-neutral-400">By priority</p>
+          <div id="priority-bars" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI tiles -->
+    <section class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="rounded-2xl border border-white/40 bg-white/55 p-4 shadow-glass backdrop-blur-glass backdrop-saturate-150 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark">
+        <div id="kpi-total" class="text-2xl font-semibold text-brand-600 dark:text-brand-400">0</div>
+        <div class="mt-0.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">Total features</div>
+      </div>
+      <div class="rounded-2xl border border-white/40 bg-white/55 p-4 shadow-glass backdrop-blur-glass backdrop-saturate-150 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark">
+        <div id="kpi-completed" class="text-2xl font-semibold text-emerald-500">0</div>
+        <div class="mt-0.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">Completed</div>
+      </div>
+      <div class="rounded-2xl border border-white/40 bg-white/55 p-4 shadow-glass backdrop-blur-glass backdrop-saturate-150 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark">
+        <div id="kpi-inprogress" class="text-2xl font-semibold text-sky-500">0</div>
+        <div class="mt-0.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">In progress</div>
+      </div>
+      <div class="rounded-2xl border border-white/40 bg-white/55 p-4 shadow-glass backdrop-blur-glass backdrop-saturate-150 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark">
+        <div id="kpi-notstarted" class="text-2xl font-semibold text-neutral-500">0</div>
+        <div class="mt-0.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">Not started</div>
+      </div>
+    </section>
+
+    <!-- Needs attention -->
+    <section class="mb-5 rounded-2xl border border-white/40 bg-white/55 p-5 shadow-glass backdrop-blur-glass backdrop-saturate-150 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold">Needs attention</h3>
+        <a href="features.html" class="text-xs font-medium text-brand-600 hover:underline dark:text-brand-400">View all features →</a>
+      </div>
+      <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">High-priority features and issues that haven't started yet.</p>
+      <div id="attention" class="mt-4 space-y-2"></div>
+    </section>
+
+    <p class="px-1 text-center text-xs text-neutral-400 dark:text-neutral-600">Project Pulse · Stakeholder view · Sample data for demonstration</p>
+  </main>
+
+  <nav id="app-bottomnav" class="fixed inset-x-0 bottom-0 z-40 border-t border-white/40 bg-white/60 backdrop-blur-glass backdrop-saturate-150 shadow-glass dark:border-white/10 dark:bg-neutral-950/55 dark:shadow-glass-dark md:hidden"></nav>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    (function () {
+      const avg = (arr) => (arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 0);
+      const overall = avg(FEATURES.map((f) => f.completion));
+
+      document.getElementById("updated").textContent = PROJECT.updated;
+      document.getElementById("total-count").textContent = FEATURES.length;
+
+      // Ring animation
+      const ring = document.getElementById("ring");
+      const C = 2 * Math.PI * 52;
+      requestAnimationFrame(() => { ring.style.strokeDashoffset = C * (1 - overall / 100); });
+      // count-up
+      let cur = 0;
+      const pctEl = document.getElementById("overall-pct");
+      const tick = setInterval(() => { cur += 2; if (cur >= overall) { cur = overall; clearInterval(tick); } pctEl.textContent = cur + "%"; }, 18);
+
+      // By priority (right-side bars on the ring card)
+      const prios = ["High", "Medium", "Low"];
+      document.getElementById("priority-bars").innerHTML = prios.map((p) => {
+        const fs = FEATURES.filter((f) => f.priority === p);
+        const pct = Math.round((fs.length / FEATURES.length) * 100);
+        return `<div>
+          <div class="mb-1 flex items-center justify-between text-xs"><span class="rounded-full px-2 py-0.5 text-[11px] font-medium ${PRIORITY_STYLES[p]}">${p}</span><span class="tabular-nums text-neutral-400">${fs.length} · ${pct}%</span></div>
+          ${progressBar(pct)}
+        </div>`;
+      }).join("");
+
+      // Derived status counts
+      const count = (s) => FEATURES.filter((f) => deriveFeatureStatus(f.completion) === s).length;
+      document.getElementById("kpi-total").textContent = FEATURES.length;
+      document.getElementById("kpi-completed").textContent = count("Completed");
+      document.getElementById("kpi-inprogress").textContent = count("In Progress");
+      document.getElementById("kpi-notstarted").textContent = count("Not Started");
+
+      // Needs attention: high-priority features not started + high-priority issues not started (Created)
+      const nsFeatures = FEATURES
+        .filter((f) => f.priority === "High" && deriveFeatureStatus(f.completion) === "Not Started")
+        .map((f) => ({ kind: "Feature", id: f.id, name: f.name, href: `feature-detail.html?id=${f.id}` }));
+      const nsIssues = (typeof ISSUES !== "undefined" ? ISSUES : [])
+        .filter((it) => it.priority === "High" && it.status === "Created")
+        .map((it) => ({ kind: "Issue", id: it.id, name: it.title, href: `issue-detail.html?id=${it.id}` }));
+      const rows = nsIssues.concat(nsFeatures).slice(0, 6);
+      const kindBadge = (k) => k === "Issue"
+        ? `<span class="shrink-0 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">Issue</span>`
+        : `<span class="shrink-0 rounded-md bg-sky-50 px-1.5 py-0.5 text-[10px] font-semibold text-sky-600 dark:bg-sky-500/10 dark:text-sky-400">Feature</span>`;
+      document.getElementById("attention").innerHTML = rows.length
+        ? rows.map((r) => `
+        <a href="${r.href}" class="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-white/50 dark:hover:bg-white/5">
+          ${kindBadge(r.kind)}
+          <span class="w-14 shrink-0 text-xs font-medium tabular-nums text-neutral-400">${r.id}</span>
+          <span class="min-w-0 flex-1 truncate text-sm font-medium">${r.name}</span>
+          <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${PRIORITY_STYLES.High}">High</span>
+        </a>`).join("")
+        : `<p class="rounded-xl px-2 py-3 text-sm text-neutral-400">Nothing urgent — all high-priority work is underway.</p>`;
+    })();
+  </script>
+</body>
+</html>

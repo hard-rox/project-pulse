@@ -1,0 +1,50 @@
+@implements IDisposable
+@inject NavigationManager Nav
+
+<nav class="fixed inset-x-0 bottom-0 z-40 border-t border-white/40 bg-white/60 backdrop-blur-glass backdrop-saturate-150 shadow-glass dark:border-white/10 dark:bg-neutral-950/55 dark:shadow-glass-dark md:hidden">
+    <div class="mx-auto flex max-w-5xl items-stretch px-2">
+        @foreach (var item in NavData.Items)
+        {
+            var on = NavData.IsActive(item.Href, _path);
+            <a href="@item.Href"
+               class="flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium transition @(on ? "text-brand-600 dark:text-brand-400" : "text-neutral-400 dark:text-neutral-500")">
+                @Icon(item.Key)
+                <span>@item.Label</span>
+            </a>
+        }
+    </div>
+</nav>
+
+@code {
+    private string _path = "";
+
+    protected override void OnInitialized()
+    {
+        UpdatePath();
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        UpdatePath();
+        StateHasChanged();
+    }
+
+    private void UpdatePath()
+    {
+        var path = Nav.ToBaseRelativePath(Nav.Uri);
+        var q = path.IndexOf('?');
+        _path = q >= 0 ? path[..q] : path;
+    }
+
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+
+    private RenderFragment Icon(string key) => key switch
+    {
+        "summary" =>@<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="M3 13h8V3H3zM13 21h8V11h-8zM13 3v6h8V3zM3 17v4h8v-4z"/></svg>,
+        "features" =>@<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>,
+        "issues" =>@<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>,
+        "documents" =>@<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>,
+        _ =>@<text></text>,
+    };
+}

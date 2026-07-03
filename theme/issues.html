@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Pulse · Issues</title>
+  <meta name="description" content="Raise and track issues for Project Pulse." />
+  <script>
+    (function () {
+      var s = localStorage.getItem("pp-theme");
+      var d = s ? s === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (d) document.documentElement.classList.add("dark");
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: { sans: ["-apple-system", "BlinkMacSystemFont", "SF Pro Text", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"] },
+          colors: { brand: { 50: "#eef6ff", 100: "#d9ecff", 400: "#3897ff", 500: "#0a84ff", 600: "#0071e3", 700: "#0058b0" } },
+          backdropBlur: { glass: "20px" },
+          boxShadow: {
+            glass: "0 8px 32px -8px rgba(0,0,0,0.18), inset 0 1px 0 0 rgba(255,255,255,0.55), inset 0 -1px 1px 0 rgba(255,255,255,0.10)",
+            "glass-dark": "0 10px 34px -10px rgba(0,0,0,0.55), inset 0 1px 0 0 rgba(255,255,255,0.12), inset 0 -1px 1px 0 rgba(0,0,0,0.30)",
+          },
+          backgroundImage: {
+            "glass-sheen": "linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.10) 35%, rgba(255,255,255,0) 60%)",
+          },
+        },
+      },
+    };
+  </script>
+  <style>html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }</style>
+</head>
+<body data-active="issues" class="min-h-screen bg-neutral-50 font-sans text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100">
+
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(60%_55%_at_18%_0%,#dbeafe_0%,transparent_60%),radial-gradient(55%_50%_at_100%_15%,#f3e8ff_0%,transparent_55%),radial-gradient(65%_60%_at_50%_100%,#cffafe_0%,transparent_60%)] dark:bg-[radial-gradient(60%_55%_at_18%_0%,#1e3a8a55_0%,transparent_60%),radial-gradient(55%_50%_at_100%_15%,#581c8755_0%,transparent_55%),radial-gradient(65%_60%_at_50%_100%,#155e7555_0%,transparent_60%)]"></div>
+
+  <header id="app-header" class="sticky top-0 z-40 border-b border-white/40 bg-white/60 backdrop-blur-glass backdrop-saturate-150 shadow-glass dark:border-white/10 dark:bg-neutral-950/55 dark:shadow-glass-dark"></header>
+
+  <main class="mx-auto max-w-5xl px-4 pb-28 pt-6 sm:px-6 md:pb-12">
+
+    <section class="mb-5">
+      <p class="text-sm font-medium text-brand-600 dark:text-brand-400">Issues</p>
+      <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Raise an issue</h1>
+      <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+        Report a bug, request a change, or ask a question. Pick a type, add details and attach screenshots — the delivery team reviews each one and keeps you updated here.
+      </p>
+    </section>
+
+    <div class="grid gap-5 md:grid-cols-5">
+      <!-- Form -->
+      <section class="md:col-span-2">
+        <form id="issue-form" class="rounded-3xl border border-white/40 bg-white/55 p-5 shadow-glass backdrop-blur-glass backdrop-saturate-150 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark sm:p-6 md:sticky md:top-20">
+          <h2 class="text-base font-semibold">New issue</h2>
+
+          <div class="mt-4 space-y-4">
+            <div>
+              <label for="issue-title" class="text-xs font-medium text-neutral-400">Title</label>
+              <input id="issue-title" required type="text" placeholder="Short summary of the issue"
+                class="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-neutral-800 dark:bg-neutral-950" />
+            </div>
+
+            <div>
+              <label for="issue-type" class="text-xs font-medium text-neutral-400">Type</label>
+              <select id="issue-type"
+                class="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-neutral-800 dark:bg-neutral-950"></select>
+              <p id="type-hint" class="mt-1.5 text-xs text-neutral-400"></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="issue-name" class="text-xs font-medium text-neutral-400">Your name</label>
+                <input id="issue-name" type="text" placeholder="Full name"
+                  class="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-neutral-800 dark:bg-neutral-950" />
+              </div>
+              <div>
+                <label for="issue-priority" class="text-xs font-medium text-neutral-400">Priority</label>
+                <select id="issue-priority"
+                  class="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-neutral-800 dark:bg-neutral-950">
+                  <option>Low</option><option selected>Medium</option><option>High</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="issue-desc" class="text-xs font-medium text-neutral-400">Description</label>
+              <textarea id="issue-desc" rows="4" placeholder="What happened, or what would you like changed?"
+                class="mt-1 w-full resize-none rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-neutral-800 dark:bg-neutral-950"></textarea>
+            </div>
+
+            <!-- Attachments -->
+            <div>
+              <label class="text-xs font-medium text-neutral-400">Attachments</label>
+              <div id="dropzone" tabindex="0" role="button" aria-label="Add attachments: browse, drag and drop, or paste"
+                class="mt-1 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-neutral-300 bg-neutral-50 px-4 py-6 text-center outline-none transition hover:border-brand-400 hover:bg-brand-50/40 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:hover:border-brand-500 dark:hover:bg-brand-500/5">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 text-neutral-400"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
+                <p class="text-sm font-medium text-neutral-600 dark:text-neutral-300"><span class="text-brand-600 dark:text-brand-400">Browse</span>, drag &amp; drop, or paste</p>
+                <p class="text-[11px] text-neutral-400">Screenshots, logs or documents</p>
+              </div>
+              <input id="file-input" type="file" multiple class="hidden" />
+              <ul id="file-list" class="mt-2 space-y-2"></ul>
+            </div>
+          </div>
+
+          <button type="submit" class="mt-5 w-full rounded-full bg-brand-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.98]">Submit issue</button>
+          <p id="issue-success" class="mt-3 hidden rounded-xl bg-emerald-50 px-3 py-2 text-center text-xs font-medium text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">Thanks! Your issue was added below (demo only).</p>
+        </form>
+      </section>
+
+      <!-- List -->
+      <section class="md:col-span-3">
+        <div class="mb-3 flex items-center justify-between px-1">
+          <h2 class="text-sm font-semibold">Recent issues</h2>
+          <span id="issue-count" class="text-xs font-medium text-neutral-400"></span>
+        </div>
+        <div id="type-filter" class="mb-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"></div>
+        <div id="issue-list" class="space-y-3"></div>
+        <div id="issue-empty" class="hidden rounded-2xl border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-400 dark:border-neutral-700">No issues of this type yet.</div>
+      </section>
+    </div>
+  </main>
+
+  <nav id="app-bottomnav" class="fixed inset-x-0 bottom-0 z-40 border-t border-white/40 bg-white/60 backdrop-blur-glass backdrop-saturate-150 shadow-glass dark:border-white/10 dark:bg-neutral-950/55 dark:shadow-glass-dark md:hidden"></nav>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    (function () {
+      let issues = ISSUES.slice();
+      let attachments = []; // { name, size } selected in the form
+      let typeFilter = "All";
+
+      const PRIO = {
+        High: "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400",
+        Medium: "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400",
+        Low: "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400",
+      };
+
+      const paperclip = ICONS.paperclip;
+
+      /* ---- Type select + hint ---- */
+      const typeSelect = document.getElementById("issue-type");
+      typeSelect.innerHTML = ISSUE_TYPES.map((t, i) => `<option ${i === 1 ? "selected" : ""}>${t.name}</option>`).join("");
+      function syncHint() { document.getElementById("type-hint").textContent = typeMeta(typeSelect.value).hint; }
+      typeSelect.addEventListener("change", syncHint);
+      syncHint();
+
+      /* ---- Attachments: browse / drag&drop / paste ---- */
+      const dropzone = document.getElementById("dropzone");
+      const fileInput = document.getElementById("file-input");
+
+      function fmtSize(b) {
+        if (!b && b !== 0) return "";
+        if (b < 1024) return b + " B";
+        if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+        return (b / 1048576).toFixed(1) + " MB";
+      }
+
+      function addFiles(fileList) {
+        Array.from(fileList).forEach((f) => {
+          const name = f.name || `pasted-${Date.now()}.png`;
+          attachments.push({ name, size: f.size || 0 });
+        });
+        renderFiles();
+      }
+
+      function renderFiles() {
+        const list = document.getElementById("file-list");
+        list.innerHTML = attachments.map((a, i) => `
+          <li class="flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-950">
+            <span class="text-neutral-400">${paperclip}</span>
+            <span class="min-w-0 flex-1 truncate font-medium">${a.name}</span>
+            <span class="shrink-0 text-xs text-neutral-400">${fmtSize(a.size)}</span>
+            <button type="button" data-remove="${i}" aria-label="Remove attachment" class="shrink-0 rounded-full p-1 text-neutral-400 transition hover:bg-neutral-200 hover:text-rose-500 dark:hover:bg-neutral-800">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-4 w-4"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </li>`).join("");
+        list.querySelectorAll("[data-remove]").forEach((b) =>
+          b.addEventListener("click", () => { attachments.splice(+b.dataset.remove, 1); renderFiles(); })
+        );
+      }
+
+      dropzone.addEventListener("click", () => fileInput.click());
+      dropzone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } });
+      fileInput.addEventListener("change", (e) => { addFiles(e.target.files); fileInput.value = ""; });
+
+      ["dragenter", "dragover"].forEach((ev) =>
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.add("border-brand-500", "bg-brand-50/60", "dark:bg-brand-500/10");
+        })
+      );
+      ["dragleave", "dragend", "drop"].forEach((ev) =>
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove("border-brand-500", "bg-brand-50/60", "dark:bg-brand-500/10");
+        })
+      );
+      dropzone.addEventListener("drop", (e) => { if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+
+      // Paste anywhere on the page (e.g. a screenshot) attaches it.
+      document.addEventListener("paste", (e) => {
+        const cd = e.clipboardData;
+        if (!cd) return;
+        if (cd.files && cd.files.length) { addFiles(cd.files); return; }
+        const imgs = Array.from(cd.items || []).filter((it) => it.kind === "file").map((it) => it.getAsFile()).filter(Boolean);
+        if (imgs.length) addFiles(imgs);
+      });
+
+      /* ---- List + type filter ---- */
+      function card(it) {
+        const cc = (typeof COMMENTS !== "undefined" && COMMENTS[it.id])
+          ? COMMENTS[it.id].reduce((n, c) => n + 1 + (c.replies ? c.replies.length : 0), 0)
+          : 0;
+        const chat = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-3.5 w-3.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`;
+        return `<a href="issue-detail.html?id=${it.id}"
+          class="block rounded-2xl border border-white/40 bg-white/55 p-4 shadow-glass backdrop-blur-glass backdrop-saturate-150 transition hover:-translate-y-0.5 hover:bg-white/70 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark dark:hover:bg-neutral-900/60 sm:p-5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold tabular-nums text-neutral-400">${it.id}</span>
+                ${typePill(it.type)}
+                <span class="rounded-full px-2 py-0.5 text-[11px] font-medium ${PRIO[it.priority]}">${it.priority}</span>
+              </div>
+              <h3 class="mt-1.5 text-[15px] font-semibold leading-snug">${it.title}</h3>
+            </div>
+            <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${ISSUE_STATUS_STYLES[it.status] || ""}">${it.status}</span>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">${it.summary}</p>
+          ${it.attachments && it.attachments.length ? `<div class="mt-3 flex flex-wrap gap-2">${it.attachments.map((n) => `<span class="inline-flex items-center gap-1 rounded-lg bg-neutral-100 px-2 py-1 text-xs text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">${paperclip}${n}</span>`).join("")}</div>` : ""}
+          <div class="mt-3 flex items-center gap-2 border-t border-neutral-100 pt-3 text-xs text-neutral-400 dark:border-neutral-800">
+            <span class="font-medium text-neutral-600 dark:text-neutral-300">${it.submittedBy}</span>
+            <span>·</span><span>${it.role}</span>
+            <span class="ml-auto flex items-center gap-3">
+              ${cc ? `<span class="inline-flex items-center gap-1">${chat}<span>${cc}</span></span>` : ""}
+              ${it.attachments && it.attachments.length ? `<span class="inline-flex items-center gap-1">${paperclip}<span>${it.attachments.length}</span></span>` : ""}
+              <span class="tabular-nums">${it.date}</span>
+            </span>
+          </div>
+        </a>`;
+      }
+
+      function renderFilter() {
+        const opts = ["All", ...ISSUE_TYPES.map((t) => t.name)];
+        document.getElementById("type-filter").innerHTML = opts.map((o) => {
+          const on = typeFilter === o;
+          return `<button data-type="${o}" class="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium ring-1 ring-inset transition ${
+            on
+              ? "bg-white/70 text-neutral-900 ring-white/60 shadow-glass backdrop-blur-glass dark:bg-white/15 dark:text-white dark:ring-white/20 dark:shadow-glass-dark"
+              : "bg-white/40 text-neutral-500 ring-white/40 backdrop-blur-glass hover:bg-white/60 hover:text-neutral-900 dark:bg-white/5 dark:text-neutral-400 dark:ring-white/10 dark:hover:text-white"
+          }">${o}</button>`;
+        }).join("");
+        document.querySelectorAll("#type-filter button").forEach((b) =>
+          b.addEventListener("click", () => { typeFilter = b.dataset.type; renderFilter(); renderList(); })
+        );
+      }
+
+      function renderList() {
+        const list = issues.filter((it) => typeFilter === "All" || it.type === typeFilter);
+        document.getElementById("issue-count").textContent = `${issues.length} total`;
+        document.getElementById("issue-list").innerHTML = list.map(card).join("");
+        document.getElementById("issue-empty").classList.toggle("hidden", list.length !== 0);
+      }
+
+      /* ---- Submit ---- */
+      document.getElementById("issue-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = document.getElementById("issue-title").value.trim();
+        if (!title) return;
+        const nextNum = 22 + (issues.length - ISSUES.length);
+        issues = [{
+          id: "ISS-0" + nextNum,
+          type: typeSelect.value,
+          title,
+          submittedBy: document.getElementById("issue-name").value.trim() || "You",
+          role: "Stakeholder",
+          priority: document.getElementById("issue-priority").value,
+          status: "Created",
+          date: new Date().toISOString().slice(0, 10),
+          summary: document.getElementById("issue-desc").value.trim() || "—",
+          attachments: attachments.map((a) => a.name),
+        }].concat(issues);
+
+        // reset form
+        e.target.reset();
+        typeSelect.value = "Change Request";
+        document.getElementById("issue-priority").value = "Medium";
+        attachments = [];
+        renderFiles();
+        syncHint();
+        renderList();
+
+        const ok = document.getElementById("issue-success");
+        ok.classList.remove("hidden");
+        setTimeout(() => ok.classList.add("hidden"), 3500);
+      });
+
+      renderFilter();
+      renderList();
+    })();
+  </script>
+</body>
+</html>

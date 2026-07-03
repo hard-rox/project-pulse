@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <RootNamespace>ProjectPulse.Web</RootNamespace>
+  </PropertyGroup>
+
+  <!-- =========================================================== -->
+  <!-- Tailwind CSS v4 via Node/npm scripts in this project folder -->
+  <!-- (package.json): Styles/app.tailwind.css -> wwwroot/app.css. -->
+  <!-- =========================================================== -->
+  <PropertyGroup>
+    <TailwindProjectDir>$(MSBuildThisFileDirectory)</TailwindProjectDir>
+    <TailwindInput>$(MSBuildThisFileDirectory)Styles\app.tailwind.css</TailwindInput>
+    <TailwindOutput>$(MSBuildThisFileDirectory)wwwroot\app.css</TailwindOutput>
+    <TailwindInstallCommand Condition="Exists('$(TailwindProjectDir)package-lock.json')">ci --no-audit --no-fund</TailwindInstallCommand>
+    <TailwindInstallCommand Condition="'$(TailwindInstallCommand)' == ''">install --no-audit --no-fund</TailwindInstallCommand>
+  </PropertyGroup>
+
+  <Target Name="EnsureTailwindNodeModules" BeforeTargets="TailwindBuild" Condition="'$(SkipTailwindBuild)' != 'true' and !Exists('$(TailwindProjectDir)node_modules')">
+    <Message Importance="high" Text="Installing Tailwind CSS npm dependencies..." />
+    <Exec Command="npm $(TailwindInstallCommand)" WorkingDirectory="$(TailwindProjectDir)" />
+  </Target>
+
+  <Target Name="TailwindBuild" BeforeTargets="BeforeBuild;BeforeRebuild" Condition="'$(SkipTailwindBuild)' != 'true'">
+    <Message Importance="high" Text="Building Tailwind CSS -> $(TailwindOutput)" />
+    <Exec Command="npm run build:css" WorkingDirectory="$(TailwindProjectDir)" />
+  </Target>
+
+</Project>

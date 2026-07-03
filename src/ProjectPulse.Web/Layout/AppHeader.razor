@@ -1,0 +1,80 @@
+@implements IDisposable
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<header class="sticky top-0 z-40 border-b border-white/40 bg-white/60 backdrop-blur-glass backdrop-saturate-150 shadow-glass dark:border-white/10 dark:bg-neutral-950/55 dark:shadow-glass-dark">
+    <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+        <a href="/" class="flex items-center gap-2">
+            <span class="grid h-9 w-9 place-items-center rounded-2xl bg-brand-600 text-white shadow-glass ring-1 ring-white/30">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </span>
+            <span class="text-[17px] font-semibold tracking-tight">Project Pulse</span>
+        </a>
+        <div class="flex items-center gap-2">
+            <nav class="hidden items-center gap-1 md:flex">
+                @foreach (var item in NavData.Items)
+                {
+                    var on = NavData.IsActive(item.Href, _path);
+                    <a href="@item.Href"
+                       class="rounded-full px-4 py-2 text-sm font-medium transition @(on
+                           ? "bg-white/70 text-neutral-900 shadow-glass ring-1 ring-white/50 backdrop-blur-glass dark:bg-white/15 dark:text-white dark:ring-white/15 dark:shadow-glass-dark"
+                           : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white")">
+                        @item.Label
+                    </a>
+                }
+            </nav>
+            <button @onclick="ToggleTheme" aria-label="Toggle theme"
+                    class="grid h-10 w-10 place-items-center rounded-full border border-white/40 bg-white/40 text-neutral-600 shadow-glass backdrop-blur-glass transition hover:bg-white/60 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:shadow-glass-dark dark:hover:bg-white/10">
+                @if (_dark)
+                {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-5 w-5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                }
+                else
+                {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                }
+            </button>
+        </div>
+    </div>
+</header>
+
+@code {
+    private string _path = "";
+    private bool _dark;
+
+    protected override void OnInitialized()
+    {
+        UpdatePath();
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var dark = await JS.InvokeAsync<bool>("ppTheme.current");
+            if (dark != _dark)
+            {
+                _dark = dark;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task ToggleTheme() => _dark = await JS.InvokeAsync<bool>("ppTheme.toggle");
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        UpdatePath();
+        StateHasChanged();
+    }
+
+    private void UpdatePath()
+    {
+        var path = Nav.ToBaseRelativePath(Nav.Uri);
+        var q = path.IndexOf('?');
+        _path = q >= 0 ? path[..q] : path;
+    }
+
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}

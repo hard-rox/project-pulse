@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Pulse · Feature</title>
+  <meta name="description" content="Feature detail and stakeholder comments." />
+  <script>
+    (function () {
+      var s = localStorage.getItem("pp-theme");
+      var d = s ? s === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (d) document.documentElement.classList.add("dark");
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: { sans: ["-apple-system", "BlinkMacSystemFont", "SF Pro Text", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"] },
+          colors: { brand: { 50: "#eef6ff", 100: "#d9ecff", 400: "#3897ff", 500: "#0a84ff", 600: "#0071e3", 700: "#0058b0" } },
+          backdropBlur: { glass: "20px" },
+          boxShadow: {
+            glass: "0 8px 32px -8px rgba(0,0,0,0.18), inset 0 1px 0 0 rgba(255,255,255,0.55), inset 0 -1px 1px 0 rgba(255,255,255,0.10)",
+            "glass-dark": "0 10px 34px -10px rgba(0,0,0,0.55), inset 0 1px 0 0 rgba(255,255,255,0.12), inset 0 -1px 1px 0 rgba(0,0,0,0.30)",
+          },
+          backgroundImage: {
+            "glass-sheen": "linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.10) 35%, rgba(255,255,255,0) 60%)",
+          },
+        },
+      },
+    };
+  </script>
+  <style>html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }</style>
+</head>
+<body data-active="features" class="min-h-screen bg-neutral-50 font-sans text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100">
+
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(60%_55%_at_18%_0%,#dbeafe_0%,transparent_60%),radial-gradient(55%_50%_at_100%_15%,#f3e8ff_0%,transparent_55%),radial-gradient(65%_60%_at_50%_100%,#cffafe_0%,transparent_60%)] dark:bg-[radial-gradient(60%_55%_at_18%_0%,#1e3a8a55_0%,transparent_60%),radial-gradient(55%_50%_at_100%_15%,#581c8755_0%,transparent_55%),radial-gradient(65%_60%_at_50%_100%,#155e7555_0%,transparent_60%)]"></div>
+
+  <header id="app-header" class="sticky top-0 z-40 border-b border-white/40 bg-white/60 backdrop-blur-glass backdrop-saturate-150 shadow-glass dark:border-white/10 dark:bg-neutral-950/55 dark:shadow-glass-dark"></header>
+
+  <main class="mx-auto max-w-3xl px-4 pb-28 pt-6 sm:px-6 md:pb-12">
+
+    <a href="features.html" class="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 transition hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="m15 18-6-6 6-6"/></svg>
+      All features
+    </a>
+
+    <div id="content"></div>
+  </main>
+
+  <nav id="app-bottomnav" class="fixed inset-x-0 bottom-0 z-40 border-t border-white/40 bg-white/60 backdrop-blur-glass backdrop-saturate-150 shadow-glass dark:border-white/10 dark:bg-neutral-950/55 dark:shadow-glass-dark md:hidden"></nav>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    (function () {
+      const id = new URLSearchParams(location.search).get("id") || FEATURES[0].id;
+      const f = FEATURES.find((x) => x.id === id) || FEATURES[0];
+
+      document.title = `Project Pulse · ${f.id} ${f.name}`;
+
+      document.getElementById("content").innerHTML = `
+        <header class="rounded-3xl border border-white/40 bg-white/55 p-6 shadow-glass backdrop-blur-glass backdrop-saturate-150 dark:border-white/10 dark:bg-neutral-900/45 dark:shadow-glass-dark sm:p-7">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold tabular-nums text-neutral-400">${f.id}</span>
+            ${(f.tags || []).map(tagPill).join("")}
+            <span class="rounded-full px-2 py-0.5 text-[11px] font-medium ${PRIORITY_STYLES[f.priority]}">${f.priority}</span>
+          </div>
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight">${f.name}</h1>
+
+          <div class="mt-5 flex items-center gap-4">
+            <div class="flex-1">${progressBar(f.completion)}</div>
+            <span class="text-2xl font-semibold tabular-nums">${f.completion}%</span>
+          </div>
+          <div class="mt-3">${featureStatusPill(f.completion)}</div>
+
+          <dl class="mt-6 grid grid-cols-3 gap-4 border-t border-neutral-100 pt-5 text-sm dark:border-neutral-800">
+            <div><dt class="text-xs font-medium text-neutral-400">Priority</dt><dd class="mt-0.5 font-medium">${f.priority}</dd></div>
+            <div><dt class="text-xs font-medium text-neutral-400">Status</dt><dd class="mt-0.5 font-medium">${deriveFeatureStatus(f.completion)}</dd></div>
+            <div><dt class="text-xs font-medium text-neutral-400">Tags</dt><dd class="mt-0.5 font-medium">${(f.tags || []).join(", ") || "—"}</dd></div>
+          </dl>
+        </header>
+
+        <section id="comments-mount" class="mt-6"></section>`;
+
+      mountComments(f.id, "#comments-mount");
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <!-- Prevent a flash of the wrong theme before styles/scripts load. -->
+    <script>
+        (function () {
+            var s = localStorage.getItem("pp-theme");
+            var d = s ? s === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+            if (d) document.documentElement.classList.add("dark");
+        })();
+    </script>
+    <ResourcePreloader />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["ProjectPulse.Web.styles.css"]" />
+    <ImportMap />
+    <HeadOutlet />
+</head>
+
+<body class="min-h-screen bg-neutral-50 font-sans text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100">
+
+    <div aria-hidden="true"
+         class="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(60%_55%_at_18%_0%,#dbeafe_0%,transparent_60%),radial-gradient(55%_50%_at_100%_15%,#f3e8ff_0%,transparent_55%),radial-gradient(65%_60%_at_50%_100%,#cffafe_0%,transparent_60%)] dark:bg-[radial-gradient(60%_55%_at_18%_0%,#1e3a8a55_0%,transparent_60%),radial-gradient(55%_50%_at_100%_15%,#581c8755_0%,transparent_55%),radial-gradient(65%_60%_at_50%_100%,#155e7555_0%,transparent_60%)]">
+    </div>
+
+    <Routes @rendermode="InteractiveServer" />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="@Assets["theme.js"]"></script>
+</body>
+
+</html>
